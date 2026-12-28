@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Shengun</AssemblyName>
+    <ApplicationIcon>Shengun.ico</ApplicationIcon>
+    <RootNamespace>Shengun.App</RootNamespace>
+    <Version>1.0.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Product>Shęngũn</Product>
+    <AssemblyTitle>Shęngũn</AssemblyTitle>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Start.wav" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Core\Shengun.Core.csproj" />
+  </ItemGroup>
+</Project>

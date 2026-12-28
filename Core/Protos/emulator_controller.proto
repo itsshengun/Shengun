@@ -1,0 +1,853 @@
+// Copyright (C) 2018 The Android Open Source Project
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+//
+// Modified: comments removed.
+
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "com.android.emulator.control";
+option objc_class_prefix = "AEC";
+
+package android.emulation.control;
+import "google/protobuf/empty.proto";
+
+service EmulatorController {
+    rpc streamSensor(SensorValue) returns (stream SensorValue) {}
+    rpc getSensor(SensorValue) returns (SensorValue) {}
+    rpc setSensor(SensorValue) returns (google.protobuf.Empty) {}
+
+    rpc setPhysicalModel(PhysicalModelValue) returns (google.protobuf.Empty) {}
+    rpc getPhysicalModel(PhysicalModelValue) returns (PhysicalModelValue) {}
+    rpc streamPhysicalModel(PhysicalModelValue)
+            returns (stream PhysicalModelValue) {}
+
+    rpc setClipboard(ClipData) returns (google.protobuf.Empty) {}
+    rpc getClipboard(google.protobuf.Empty) returns (ClipData) {}
+
+    rpc streamClipboard(google.protobuf.Empty) returns (stream ClipData) {}
+
+    rpc setBattery(BatteryState) returns (google.protobuf.Empty) {}
+    rpc getBattery(google.protobuf.Empty) returns (BatteryState) {}
+
+    rpc setGps(GpsState) returns (google.protobuf.Empty) {}
+
+    rpc getGps(google.protobuf.Empty) returns (GpsState) {}
+
+    rpc sendFingerprint(Fingerprint) returns (google.protobuf.Empty) {}
+
+    rpc sendKey(KeyboardEvent) returns (google.protobuf.Empty) {}
+    rpc sendTouch(TouchEvent) returns (google.protobuf.Empty) {}
+    rpc sendMouse(MouseEvent) returns (google.protobuf.Empty) {}
+    rpc injectWheel(stream WheelEvent) returns (google.protobuf.Empty) {}
+
+    rpc streamInputEvent(stream InputEvent) returns (google.protobuf.Empty) {}
+
+    rpc sendPhone(PhoneCall) returns (PhoneResponse) {}
+
+    rpc sendSms(SmsMessage) returns (PhoneResponse) {}
+
+    rpc setPhoneNumber(PhoneNumber) returns (PhoneResponse) {}
+
+    rpc getStatus(google.protobuf.Empty) returns (EmulatorStatus) {}
+
+    rpc getScreenshot(ImageFormat) returns (Image) {}
+
+    rpc streamScreenshot(ImageFormat) returns (stream Image) {}
+
+    rpc streamAudio(AudioFormat) returns (stream AudioPacket) {}
+
+    rpc injectAudio(stream AudioPacket) returns (google.protobuf.Empty) {}
+
+    rpc getMicrophoneState(google.protobuf.Empty) returns (MicrophoneState) {}
+
+    rpc setMicrophoneState(MicrophoneState) returns (google.protobuf.Empty) {}
+
+    rpc getLogcat(LogMessage) returns (LogMessage) {
+        option deprecated = true;
+    }
+
+    rpc streamLogcat(LogMessage) returns (stream LogMessage) {}
+
+    rpc setVmState(VmRunState) returns (google.protobuf.Empty) {}
+
+    rpc getVmState(google.protobuf.Empty) returns (VmRunState) {}
+
+    rpc setDisplayConfigurations(DisplayConfigurations)
+            returns (DisplayConfigurations) {}
+
+    rpc getDisplayConfigurations(google.protobuf.Empty)
+            returns (DisplayConfigurations) {}
+
+    rpc streamNotification(google.protobuf.Empty)
+            returns (stream Notification) {}
+
+    rpc rotateVirtualSceneCamera(RotationRadian)
+            returns (google.protobuf.Empty) {}
+    rpc setVirtualSceneCameraVelocity(Velocity)
+            returns (google.protobuf.Empty) {}
+    rpc setPosture(Posture) returns (google.protobuf.Empty) {}
+
+    rpc getBrightness(BrightnessValue) returns (BrightnessValue) {}
+
+    rpc setBrightness(BrightnessValue) returns (google.protobuf.Empty) {}
+
+    rpc getDisplayMode(google.protobuf.Empty) returns (DisplayMode) {}
+
+    rpc setDisplayMode(DisplayMode) returns (google.protobuf.Empty) {}
+
+    rpc setXrOptions(XrOptions) returns (google.protobuf.Empty) {}
+
+    rpc getXrOptions(google.protobuf.Empty) returns (XrOptions) {}
+
+    rpc setEnvironment(Environment) returns (google.protobuf.Empty) {}
+
+    rpc getEnvironment(google.protobuf.Empty) returns (Environment) {}
+
+    rpc getHostCameras(google.protobuf.Empty) returns (CameraList) {}
+}
+
+message VmRunState {
+    enum RunState {
+        UNKNOWN = 0;
+
+        RUNNING = 1;
+
+        RESTORE_VM = 2;
+
+        PAUSED = 3;
+
+        SAVE_VM = 4;
+
+        SHUTDOWN = 5;
+
+        TERMINATE = 7;
+
+        RESET = 9;
+
+        INTERNAL_ERROR = 10;
+
+        RESTART = 11;
+
+        START = 12;
+
+        STOP = 13;
+    }
+
+    RunState state = 1;
+}
+
+message ParameterValue {
+    repeated float data = 1 [packed = true];
+}
+
+message PhysicalModelValue {
+    enum State {
+        OK = 0;
+        NO_SERVICE = -3;
+        DISABLED = -2;
+        UNKNOWN = -1;
+    }
+
+    enum PhysicalType {
+        POSITION = 0;
+
+        ROTATION = 1;
+
+        MAGNETIC_FIELD = 2;
+
+        TEMPERATURE = 3;
+
+        PROXIMITY = 4;
+
+        LIGHT = 5;
+
+        PRESSURE = 6;
+
+        HUMIDITY = 7;
+
+        VELOCITY = 8;
+        AMBIENT_MOTION = 9;
+
+        HINGE_ANGLE0 = 10;
+        HINGE_ANGLE1 = 11;
+        HINGE_ANGLE2 = 12;
+
+        ROLLABLE0 = 13;
+        ROLLABLE1 = 14;
+        ROLLABLE2 = 15;
+
+        POSTURE = 16;
+
+        HEART_RATE = 17;
+
+        RGBC_LIGHT = 18;
+
+        WRIST_TILT = 19;
+    }
+    PhysicalType target = 1;
+
+    State status = 2;
+
+    ParameterValue value = 3;
+
+    enum Interpolation {
+        SMOOTH = 0;
+        STEP = 1;
+    }
+
+    Interpolation interpolation = 4;
+}
+
+message SensorValue {
+    enum State {
+        OK = 0;
+        NO_SERVICE = -3;
+        DISABLED = -2;
+        UNKNOWN = -1;
+    }
+
+    enum SensorType {
+        ACCELERATION = 0;
+        GYROSCOPE = 1;
+        MAGNETIC_FIELD = 2;
+        ORIENTATION = 3;
+        TEMPERATURE = 4;
+        PROXIMITY = 5;
+        LIGHT = 6;
+        PRESSURE = 7;
+        HUMIDITY = 8;
+        MAGNETIC_FIELD_UNCALIBRATED = 9;
+        GYROSCOPE_UNCALIBRATED = 10;
+
+        HEART_RATE = 14;
+        RGBC_LIGHT = 15;
+        ACCELERATION_UNCALIBRATED = 17;
+        HEADING = 18;
+    }
+
+    SensorType target = 1;
+
+    State status = 2;
+
+    ParameterValue value = 3;
+}
+
+message BrightnessValue {
+    enum LightType {
+        LCD = 0;
+        KEYBOARD = 1;
+        BUTTON = 2;
+    }
+
+    LightType target = 1;
+
+    uint32 value = 2;
+}
+
+enum DisplayModeValue {
+    PHONE = 0;
+    FOLDABLE = 1;
+    TABLET = 2;
+    DESKTOP = 3;
+}
+
+message DisplayMode {
+    DisplayModeValue value = 1;
+}
+
+message XrOptions {
+    enum Environment {
+        LIVING_ROOM_DAY = 0;
+        LIVING_ROOM_NIGHT = 1;
+    }
+
+    Environment environment = 1;
+
+    float passthrough_coefficient = 2;
+
+    float dimming_value = 4;
+}
+
+message LedIndicator {
+    enum Facing {
+        INSIDE = 0;
+        OUTSIDE = 1;
+    }
+
+    enum State {
+        OFF = 0;
+        ON = 1;
+    }
+
+    optional uint32 id = 1;
+    optional Facing facing = 2;
+    optional State state = 3;
+    optional uint32 color = 4;
+}
+
+message LogMessage {
+    string contents = 1;
+    int64 start = 2 [deprecated = true];
+    int64 next = 3 [deprecated = true];
+
+    LogType sort = 4;
+
+    repeated LogcatEntry entries = 5;
+
+    enum LogType {
+        Text = 0;
+        Parsed = 1;
+    }
+}
+
+message LogcatEntry {
+    enum LogLevel {
+        UNKNOWN = 0;
+        DEFAULT = 1;
+        VERBOSE = 2;
+        DEBUG = 3;
+        INFO = 4;
+        WARN = 5;
+        ERR = 6;
+        FATAL = 7;
+        SILENT = 8;
+    }
+
+    uint64 timestamp = 1;
+
+    uint32 pid = 2;
+
+    uint32 tid = 3;
+    LogLevel level = 4;
+    string tag = 5;
+    string msg = 6;
+}
+
+message VmConfiguration {
+    enum VmHypervisorType {
+        UNKNOWN = 0;
+
+        NONE = 1;
+
+        KVM = 2;
+
+        HAXM = 3 [deprecated = true];
+
+        HVF = 4;
+
+        WHPX = 5;
+
+        AEHD = 6;
+    }
+
+    VmHypervisorType hypervisorType = 1;
+    int32 numberOfCpuCores = 2;
+    int64 ramSizeBytes = 3;
+}
+
+message ClipData {
+    string text = 1;
+}
+
+message Touch {
+    int32 x = 1;
+
+    int32 y = 2;
+
+    int32 identifier = 3;
+
+    int32 pressure = 4;
+
+    int32 touch_major = 5;
+
+    int32 touch_minor = 6;
+
+    enum EventExpiration {
+        EVENT_EXPIRATION_UNSPECIFIED = 0;
+
+        NEVER_EXPIRE = 1;
+    }
+
+    EventExpiration expiration = 7;
+
+    int32 orientation = 8;
+}
+
+message Pen {
+    Touch location = 1;
+
+    bool button_pressed = 2;
+
+    bool rubber_pointer = 3;
+}
+
+message TouchEvent {
+    repeated Touch touches = 1;
+
+    int32 display = 2;
+}
+
+message TouchpadEvent {
+    repeated Touch touches = 1;
+
+    int32 touchpad = 2;
+}
+
+message PenEvent {
+    repeated Pen events = 1;
+
+    int32 display = 2;
+}
+
+message MouseEvent {
+    int32 x = 1;
+
+    int32 y = 2;
+
+    int32 buttons = 3;
+
+    int32 display = 4;
+}
+
+message WheelEvent {
+    int32 dx = 1;
+    int32 dy = 2;
+
+    int32 display = 3;
+}
+
+message KeyboardEvent {
+    enum KeyCodeType {
+        Usb = 0;
+        Evdev = 1;
+        XKB = 2;
+        Win = 3;
+        Mac = 4;
+    }
+
+    enum KeyEventType {
+        keydown = 0;
+
+        keyup = 1;
+
+        keypress = 2;
+    }
+
+    KeyCodeType codeType = 1;
+
+    KeyEventType eventType = 2;
+
+    int32 keyCode = 3;
+
+    string key = 4;
+
+    string text = 5;
+}
+
+message XrCommand {
+    enum Action {
+        RECENTER = 0;
+    }
+
+    Action action = 1;
+}
+
+message InputEvent {
+    oneof type {
+        KeyboardEvent key_event = 1;
+        TouchEvent touch_event = 2;
+        MouseEvent mouse_event = 3;
+        AndroidEvent android_event = 4 [deprecated = true];
+        PenEvent pen_event = 5;
+        WheelEvent wheel_event = 6;
+        MouseEvent xr_hand_event = 7;
+        MouseEvent xr_eye_event = 8;
+        XrCommand xr_command = 9;
+        RotationRadian xr_head_rotation_event = 10;
+        Translation xr_head_movement_event = 11;
+        AngularVelocity xr_head_angular_velocity_event = 12;
+        Velocity xr_head_velocity_event = 13;
+        TouchpadEvent touchpad_event = 14;
+    }
+};
+
+message AndroidEvent {
+    option deprecated = true;
+
+    int32 type = 1;
+
+    int32 code = 2;
+
+    int32 value = 3;
+
+    int32 display = 4;
+};
+
+message Fingerprint {
+    bool isTouching = 1;
+
+    int32 touchId = 2;
+}
+
+message GpsState {
+    bool passiveUpdate = 1;
+
+    double latitude = 2;
+
+    double longitude = 3;
+
+    double speed = 4;
+
+    double bearing = 5;
+
+    double altitude = 6;
+
+    int32 satellites = 7;
+}
+
+message BatteryState {
+    enum BatteryStatus {
+        UNKNOWN = 0;
+        CHARGING = 1;
+        DISCHARGING = 2;
+        NOT_CHARGING = 3;
+        FULL = 4;
+    }
+
+    enum BatteryCharger {
+        NONE = 0;
+        AC = 1;
+        USB = 2;
+        WIRELESS = 3;
+    }
+
+    enum BatteryHealth {
+        GOOD = 0;
+        FAILED = 1;
+        DEAD = 2;
+        OVERVOLTAGE = 3;
+        OVERHEATED = 4;
+    }
+
+    bool hasBattery = 1;
+    bool isPresent = 2;
+    BatteryCharger charger = 3;
+    int32 chargeLevel = 4;
+    BatteryHealth health = 5;
+    BatteryStatus status = 6;
+}
+
+message ImageTransport {
+    enum TransportChannel {
+        TRANSPORT_CHANNEL_UNSPECIFIED = 0;
+
+        MMAP = 1;
+    }
+
+    TransportChannel channel = 1;
+
+    string handle = 2;
+}
+
+message FoldedDisplay {
+    uint32 width = 1;
+    uint32 height = 2;
+    uint32 xOffset = 3;
+    uint32 yOffset = 4;
+}
+
+message ImageFormat {
+    enum ImgFormat {
+        PNG = 0;
+
+        RGBA8888 = 1;
+
+        RGB888 = 2;
+    }
+
+    ImgFormat format = 1;
+
+    Rotation rotation = 2;
+
+    uint32 width = 3;
+
+    uint32 height = 4;
+
+    uint32 display = 5;
+
+    ImageTransport transport = 6;
+
+    FoldedDisplay foldedDisplay = 7;
+
+    DisplayModeValue displayMode = 8;
+}
+
+message Image {
+    ImageFormat format = 1;
+
+    uint32 width = 2 [deprecated = true];
+    uint32 height = 3 [deprecated = true];
+
+    bytes image = 4;
+
+    uint32 seq = 5;
+
+    uint64 timestampUs = 6;
+}
+
+message Rotation {
+    enum SkinRotation {
+        PORTRAIT = 0;
+        LANDSCAPE = 1;
+        REVERSE_PORTRAIT = 2;
+        REVERSE_LANDSCAPE = 3;
+    }
+
+    SkinRotation rotation = 1;
+
+    double xAxis = 2;
+    double yAxis = 3;
+    double zAxis = 4;
+}
+
+message PhoneCall {
+    enum Operation {
+        InitCall = 0;
+        AcceptCall = 1;
+        RejectCallExplicit = 2;
+        RejectCallBusy = 3;
+        DisconnectCall = 4;
+        PlaceCallOnHold = 5;
+        TakeCallOffHold = 6;
+    }
+    Operation operation = 1;
+    string number = 2;
+}
+
+message PhoneResponse {
+    enum Response {
+        OK = 0;
+        BadOperation = 1;
+        BadNumber = 2;
+        InvalidAction = 3;
+        ActionFailed = 4;
+        RadioOff = 5;
+    }
+    Response response = 1;
+}
+
+message Entry {
+    string key = 1;
+    string value = 2;
+}
+
+message EntryList {
+    repeated Entry entry = 1;
+}
+
+message EmulatorStatus {
+    string version = 1;
+
+    uint64 uptime = 2;
+
+    bool booted = 3;
+
+    VmConfiguration vmConfig = 4;
+
+    EntryList hardwareConfig = 5 [deprecated = true];
+
+    uint64 heartbeat = 6;
+
+    map<string, string> guestConfig = 7;
+
+    map<string, string> platformConfig = 8;
+}
+
+message AudioFormat {
+    enum SampleFormat {
+        AUD_FMT_U8 = 0;
+        AUD_FMT_S16 = 1;
+    }
+
+    enum Channels {
+        Mono = 0;
+        Stereo = 1;
+    }
+
+    enum DeliveryMode {
+        MODE_UNSPECIFIED = 0;
+        MODE_REAL_TIME = 1;
+    }
+    uint64 samplingRate = 1;
+    Channels channels = 2;
+    SampleFormat format = 3;
+
+    DeliveryMode mode = 4;
+}
+
+message AudioPacket {
+    AudioFormat format = 1;
+
+    uint64 timestamp = 2;
+
+    bytes audio = 3;
+}
+
+message MicrophoneState {
+    bool realAudioEnabled = 1;
+}
+
+message SmsMessage {
+    string srcAddress = 1;
+
+    string text = 2;
+}
+
+message DisplayConfiguration {
+    enum DisplayFlags {
+        DISPLAYFLAGS_UNSPECIFIED = 0;
+
+        VIRTUAL_DISPLAY_FLAG_PUBLIC = 1;
+
+        VIRTUAL_DISPLAY_FLAG_PRESENTATION = 2;
+
+        VIRTUAL_DISPLAY_FLAG_SECURE = 4;
+
+        VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY = 8;
+
+        VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR = 16;
+    }
+
+    uint32 width = 1;
+
+    uint32 height = 2;
+
+    uint32 dpi = 3;
+
+    uint32 flags = 4;
+
+    uint32 display = 5;
+}
+
+message DisplayPowerModeNotification {
+    enum PowerMode {
+        OFF = 0;
+        DOZE = 1;
+        ON = 2;
+        DOZE_SUSPEND = 3;
+        ON_SUSPEND = 4;
+    }
+
+    uint32 display = 1;
+
+    PowerMode power_mode = 2;
+}
+message DisplayConfigurations {
+    repeated DisplayConfiguration displays = 1;
+
+    uint32 userConfigurable = 2;
+
+    uint32 maxDisplays = 3;
+}
+
+message Notification {
+    oneof type {
+        CameraNotification cameraNotification = 2;
+        DisplayConfigurationsChangedNotification
+                displayConfigurationsChangedNotification = 3;
+        Posture posture = 4;
+        BootCompletedNotification booted = 5;
+        BrightnessValue brightness = 6;
+
+        TextViewFocus textViewFocus = 7;
+        XrOptions xrOptions = 8;
+        MicrophoneState microphoneState = 9;
+        LedIndicator ledIndicator = 10;
+        DisplayPowerModeNotification displayPowerMode = 11;
+    }
+}
+
+message BootCompletedNotification {
+    int32 time = 1;
+}
+
+message CameraNotification {
+    bool active = 1;
+    int32 display = 2;
+}
+
+message TextViewFocus {
+    bool textViewHasFocus = 1;
+
+    int32 display = 2;
+}
+
+message DisplayConfigurationsChangedNotification {
+    DisplayConfigurations displayConfigurations = 1;
+}
+
+message RotationRadian {
+    float x = 1;
+    float y = 2;
+    float z = 3;
+}
+
+message Translation {
+    float delta_x = 1;
+    float delta_y = 2;
+    float delta_z = 3;
+}
+
+message AngularVelocity {
+    float omega_x = 1;
+    float omega_y = 2;
+    float omega_z = 3;
+}
+
+message Velocity {
+    float x = 1;
+    float y = 2;
+    float z = 3;
+}
+
+message Posture {
+    enum PostureValue {
+        POSTURE_UNKNOWN = 0;
+        POSTURE_CLOSED = 1;
+        POSTURE_HALF_OPENED = 2;
+        POSTURE_OPENED = 3;
+        POSTURE_FLIPPED = 4;
+        POSTURE_TENT = 5;
+        POSTURE_MAX = 6;
+    }
+    PostureValue value = 3;
+}
+
+message PhoneNumber {
+    string number = 1;
+}
+
+message Environment {
+   map<string, string> environment = 1;
+}
+
+message Camera {
+    string display_name = 1;
+    string id = 2;
+}
+
+message CameraList {
+    repeated Camera cameras = 1;
+}
